@@ -1,0 +1,16 @@
+{
+  "name": "sit725-5.2c-books-mvc-db",
+  "version": "1.0.0",
+  "description": "SIT725 Task 5.2C - Books catalogue using MVC + MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "author": "Sahil Navin (s223288163)",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1"
+  }
+}

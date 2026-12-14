@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books Catalogue</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 40px;
+      color: #222;
+    }
+    h1 { font-size: 20px; }
+    button {
+      background: #1f5f8b;
+      color: #fff;
+      border: 1px solid #154766;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #154766; }
+    .container { display: flex; gap: 32px; margin-top: 20px; flex-wrap: wrap; }
+    #bookList {
+      list-style: none;
+      margin: 0;
+      padding: 10px 14px;
+      min-width: 300px;
+      background: #e6e6e6;
+      border: 1px solid #888;
+    }
+    #bookList:empty { display: none; }
+    #bookList li { padding: 4px 6px; cursor: pointer; }
+    #bookList li:hover { background: #cfd8e3; }
+    #bookList li.selected { background: #b8c9dc; font-weight: bold; }
+    #bookDetails {
+      max-width: 480px;
+      padding: 12px 16px;
+      background: #e6e6e6;
+      border: 1px solid #888;
+      display: none;
+    }
+    #bookDetails p { margin: 6px 0; }
+    #bookDetails .label { font-style: italic; display: inline-block; width: 110px; vertical-align: top; }
+    #bookDetails .value { display: inline-block; max-width: 360px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Books Catalogue developed by s223288163</h1>
+  <p>Click the button below to get all books from the server:</p>
+  <button id="getBooksBtn">Get all books</button>
+  <p id="status" class="error"></p>
+
+  <div class="container">
+    <ul id="bookList"></ul>
+    <div id="bookDetails"></div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('getBooksBtn');
+    const list = document.getElementById('bookList');
+    const details = document.getElementById('bookDetails');
+    const statusEl = document.getElementById('status');
+
+    // On button click: fetch all books and render "Title Price AUD"
+    btn.addEventListener('click', async () => {
+      statusEl.textContent = '';
+      list.innerHTML = '';
+      details.style.display = 'none';
+      try {
+        const res = await fetch('/api/books');
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.message || 'Request failed');
+
+        body.data.forEach((book) => {
+          const li = document.createElement('li');
+          li.textContent = `${book.title} ${book.price} AUD`;
+          li.dataset.id = book.id;
+          li.addEventListener('click', () => showBook(book.id, li));
+          list.appendChild(li);
+        });
+      } catch (err) {
+        statusEl.textContent = 'Error loading books: ' + err.message;
+      }
+    });
+
+    // On list item click: fetch one book and show only its details
+    async function showBook(id, li) {
+      statusEl.textContent = '';
+      document.querySelectorAll('#bookList li').forEach((el) => el.classList.remove('selected'));
+      li.classList.add('selected');
+      try {
+        const res = await fetch(`/api/books/${encodeURIComponent(id)}`);
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.message || 'Request failed');
+
+        const b = body.data;
+        details.innerHTML = '';
+        [
+          ['Title:', b.title],
+          ['Author:', b.author],
+          ['Year:', b.year],
+          ['Genre:', b.genre],
+          ['Summary:', b.summary],
+          ['Price (AUD):', b.price],
+        ].forEach(([label, value]) => {
+          const p = document.createElement('p');
+          const l = document.createElement('span');
+          l.className = 'label';
+          l.textContent = label;
+          const v = document.createElement('span');
+          v.className = 'value';
+          v.textContent = value;
+          p.append(l, v);
+          details.appendChild(p);
+        });
+        details.style.display = 'block';
+      } catch (err) {
+        statusEl.textContent = 'Error loading book: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
